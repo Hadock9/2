@@ -1,0 +1,220 @@
+{% extends "base.html" %} {% block title %}Логи безпеки - Безпечна система
+управління обліковими записами{% endblock %} {% block content %}
+<div class="row">
+	<div class="col-12">
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<h2>
+				<i class="fas fa-chart-line"></i>
+				Логи безпеки
+			</h2>
+			<a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+				<i class="fas fa-arrow-left"></i> Назад до панелі
+			</a>
+		</div>
+	</div>
+</div>
+
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-header">
+				<h5 class="mb-0">
+					<i class="fas fa-list"></i>
+					Останні спроби входу
+				</h5>
+			</div>
+			<div class="card-body">
+				{% if attempts %}
+				<div class="table-responsive">
+					<table class="table table-striped table-hover">
+						<thead class="table-dark">
+							<tr>
+								<th>Час</th>
+								<th>Користувач</th>
+								<th>IP адреса</th>
+								<th>Результат</th>
+								<th>User Agent</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for attempt in attempts %}
+							<tr>
+								<td>{{ attempt.timestamp.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+								<td>
+									{% if attempt.user_id %}
+									<span class="badge bg-primary">{{ attempt.username }}</span>
+									{% else %}
+									<span class="badge bg-secondary">{{ attempt.username }}</span>
+									{% endif %}
+								</td>
+								<td>
+									<code>{{ attempt.ip_address }}</code>
+								</td>
+								<td>
+									{% if attempt.success %}
+									<span class="badge bg-success">
+										<i class="fas fa-check"></i> Успішно
+									</span>
+									{% else %}
+									<span class="badge bg-danger">
+										<i class="fas fa-times"></i> Невдало
+									</span>
+									{% endif %}
+								</td>
+								<td>
+									<small class="text-muted">
+										{{ attempt.user_agent[:50] }}{% if attempt.user_agent|length
+										> 50 %}...{% endif %}
+									</small>
+								</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+				{% else %}
+				<div class="text-center py-4">
+					<i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+					<p class="text-muted">Немає записів про спроби входу</p>
+				</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row mt-4">
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-header">
+				<h6 class="mb-0">
+					<i class="fas fa-chart-pie"></i>
+					Статистика
+				</h6>
+			</div>
+			<div class="card-body">
+				{% set successful_attempts = attempts|selectattr('success')|list|length
+				%} {% set failed_attempts = attempts|selectattr('success', 'equalto',
+				false)|list|length %} {% set total_attempts = attempts|length %}
+
+				<div class="mb-3">
+					<div class="d-flex justify-content-between">
+						<span>Успішні входи:</span>
+						<span class="badge bg-success">{{ successful_attempts }}</span>
+					</div>
+					<div class="progress mt-1" style="height: 8px">
+						<div
+							class="progress-bar bg-success"
+							style="width: {% if total_attempts > 0 %}{{ (successful_attempts / total_attempts * 100)|round }}{% else %}0{% endif %}%"
+						></div>
+					</div>
+				</div>
+
+				<div class="mb-3">
+					<div class="d-flex justify-content-between">
+						<span>Невдалі спроби:</span>
+						<span class="badge bg-danger">{{ failed_attempts }}</span>
+					</div>
+					<div class="progress mt-1" style="height: 8px">
+						<div
+							class="progress-bar bg-danger"
+							style="width: {% if total_attempts > 0 %}{{ (failed_attempts / total_attempts * 100)|round }}{% else %}0{% endif %}%"
+						></div>
+					</div>
+				</div>
+
+				<div class="mb-3">
+					<div class="d-flex justify-content-between">
+						<span>Всього спроб:</span>
+						<span class="badge bg-primary">{{ total_attempts }}</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-6">
+		<div class="card">
+			<div class="card-header">
+				<h6 class="mb-0">
+					<i class="fas fa-exclamation-triangle"></i>
+					Підозріла активність
+				</h6>
+			</div>
+			<div class="card-body">
+				{% set recent_failed = attempts|selectattr('success', 'equalto',
+				false)|list|slice(0, 5) %} {% if recent_failed %}
+				<h6>Останні невдалі спроби:</h6>
+				<ul class="list-unstyled small">
+					{% for attempt in recent_failed %}
+					<li class="mb-2">
+						<i class="fas fa-times text-danger"></i>
+						<strong>{{ attempt.username }}</strong> з IP {{ attempt.ip_address
+						}} <br /><small class="text-muted"
+							>{{ attempt.timestamp.strftime('%d.%m.%Y %H:%M') }}</small
+						>
+					</li>
+					{% endfor %}
+				</ul>
+				{% else %}
+				<p class="text-muted">Підозрілої активності не виявлено</p>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row mt-4">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-header">
+				<h6 class="mb-0">
+					<i class="fas fa-info-circle"></i>
+					Інформація про логи
+				</h6>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-6">
+						<h6>Що логується:</h6>
+						<ul class="list-unstyled small">
+							<li>
+								<i class="fas fa-check text-success"></i> Всі спроби входу
+								(успішні та невдалі)
+							</li>
+							<li>
+								<i class="fas fa-check text-success"></i> IP адреси користувачів
+							</li>
+							<li>
+								<i class="fas fa-check text-success"></i> Час та дата спроб
+							</li>
+							<li>
+								<i class="fas fa-check text-success"></i> User Agent браузера
+							</li>
+						</ul>
+					</div>
+					<div class="col-md-6">
+						<h6>Безпека:</h6>
+						<ul class="list-unstyled small">
+							<li>
+								<i class="fas fa-shield-alt text-primary"></i> Автоматичне
+								блокування при перевищенні ліміту
+							</li>
+							<li>
+								<i class="fas fa-shield-alt text-primary"></i> Моніторинг
+								підозрілої активності
+							</li>
+							<li>
+								<i class="fas fa-shield-alt text-primary"></i> Логування всіх
+								дій адміністратора
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+

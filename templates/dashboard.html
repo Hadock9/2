@@ -1,0 +1,240 @@
+{% extends "base.html" %} {% block title %}Панель управління - Безпечна система
+управління обліковими записами{% endblock %} {% block content %}
+<div class="row">
+	<div class="col-12">
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<h2>
+				<i class="fas fa-tachometer-alt"></i>
+				Панель управління
+			</h2>
+			<span class="badge bg-success fs-6">
+				<i class="fas fa-user-check"></i>
+				{{ current_user.username }}
+			</span>
+		</div>
+	</div>
+</div>
+
+<div class="row">
+	<div class="col-md-3 mb-4">
+		<div class="card text-center">
+			<div class="card-body">
+				<i class="fas fa-user fa-3x text-primary mb-3"></i>
+				<h5 class="card-title">Профіль</h5>
+				<p class="card-text">Управління налаштуваннями акаунту</p>
+				<a href="{{ url_for('profile') }}" class="btn btn-primary">
+					<i class="fas fa-cog"></i> Налаштування
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-3 mb-4">
+		<div class="card text-center">
+			<div class="card-body">
+				<i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+				<h5 class="card-title">Безпека</h5>
+				<p class="card-text">2FA та налаштування безпеки</p>
+				<a href="{{ url_for('profile') }}" class="btn btn-success">
+					<i class="fas fa-lock"></i> Безпека
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-3 mb-4">
+		<div class="card text-center">
+			<div class="card-body">
+				<i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+				<h5 class="card-title">Активність</h5>
+				<p class="card-text">Моніторинг входів та активності</p>
+				<a href="{{ url_for('profile') }}" class="btn btn-info">
+					<i class="fas fa-history"></i> Історія
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-3 mb-4">
+		<div class="card text-center">
+			<div class="card-body">
+				<i class="fas fa-cog fa-3x text-warning mb-3"></i>
+				<h5 class="card-title">Налаштування</h5>
+				<p class="card-text">Персональні налаштування</p>
+				<a href="{{ url_for('profile') }}" class="btn btn-warning">
+					<i class="fas fa-sliders-h"></i> Налаштування
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row">
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header">
+				<h5 class="mb-0">
+					<i class="fas fa-info-circle"></i>
+					Інформація про акаунт
+				</h5>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-6">
+						<h6>Основна інформація:</h6>
+						<ul class="list-unstyled">
+							<li>
+								<strong>Ім'я користувача:</strong> {{ current_user.username }}
+							</li>
+							<li><strong>Email:</strong> {{ current_user.email }}</li>
+							<li>
+								<strong>Статус:</strong>
+								{% if current_user.is_active %}
+								<span class="badge bg-success">Активний</span>
+								{% else %}
+								<span class="badge bg-warning">Не активний</span>
+								{% endif %}
+							</li>
+							<li>
+								<strong>Дата реєстрації:</strong> {{
+								current_user.created_at.strftime('%d.%m.%Y %H:%M') }}
+							</li>
+						</ul>
+					</div>
+					<div class="col-md-6">
+						<h6>Налаштування безпеки:</h6>
+						<ul class="list-unstyled">
+							<li>
+								<strong>2FA:</strong>
+								{% if current_user.two_factor_enabled %}
+								<span class="badge bg-success">Увімкнено</span>
+								{% else %}
+								<span class="badge bg-secondary">Вимкнено</span>
+								{% endif %}
+							</li>
+							<li><strong>Останній вхід:</strong> Зараз</li>
+							<li><strong>IP адреса:</strong> {{ request.remote_addr }}</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-4">
+		<div class="card">
+			<div class="card-header">
+				<h6 class="mb-0">
+					<i class="fas fa-shield-alt"></i>
+					Статус безпеки
+				</h6>
+			</div>
+			<div class="card-body">
+				<div class="mb-3">
+					<div class="d-flex justify-content-between align-items-center mb-2">
+						<span>Сила пароля</span>
+						<span class="badge bg-success">Сильний</span>
+					</div>
+					<div class="progress" style="height: 8px">
+						<div class="progress-bar bg-success" style="width: 100%"></div>
+					</div>
+				</div>
+
+				<div class="mb-3">
+					<div class="d-flex justify-content-between align-items-center mb-2">
+						<span>2FA</span>
+						{% if current_user.two_factor_enabled %}
+						<span class="badge bg-success">Увімкнено</span>
+						{% else %}
+						<span class="badge bg-warning">Вимкнено</span>
+						{% endif %}
+					</div>
+					<div class="progress" style="height: 8px">
+						<div
+							class="progress-bar {% if current_user.two_factor_enabled %}bg-success{% else %}bg-warning{% endif %}"
+							style="width: {% if current_user.two_factor_enabled %}100{% else %}50{% endif %}%"
+						></div>
+					</div>
+				</div>
+
+				<div class="mb-3">
+					<div class="d-flex justify-content-between align-items-center mb-2">
+						<span>Email підтвердження</span>
+						<span class="badge bg-success">Підтверджено</span>
+					</div>
+					<div class="progress" style="height: 8px">
+						<div class="progress-bar bg-success" style="width: 100%"></div>
+					</div>
+				</div>
+
+				<div class="text-center mt-3">
+					<a
+						href="{{ url_for('profile') }}"
+						class="btn btn-outline-primary btn-sm"
+					>
+						<i class="fas fa-cog"></i> Налаштувати безпеку
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row mt-4">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-header">
+				<h5 class="mb-0">
+					<i class="fas fa-lightbulb"></i>
+					Рекомендації з безпеки
+				</h5>
+			</div>
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-6">
+						<h6>Що вже налаштовано:</h6>
+						<ul class="list-unstyled">
+							<li><i class="fas fa-check text-success"></i> Сильний пароль</li>
+							<li>
+								<i class="fas fa-check text-success"></i> Email підтверджено
+							</li>
+							{% if current_user.two_factor_enabled %}
+							<li><i class="fas fa-check text-success"></i> 2FA увімкнено</li>
+							{% else %}
+							<li>
+								<i class="fas fa-times text-warning"></i> 2FA не налаштовано
+							</li>
+							{% endif %}
+						</ul>
+					</div>
+					<div class="col-md-6">
+						<h6>Рекомендації:</h6>
+						<ul class="list-unstyled">
+							{% if not current_user.two_factor_enabled %}
+							<li>
+								<i class="fas fa-exclamation-triangle text-warning"></i>
+								Увімкніть 2FA для додаткової безпеки
+							</li>
+							{% endif %}
+							<li>
+								<i class="fas fa-info-circle text-info"></i> Регулярно оновлюйте
+								пароль
+							</li>
+							<li>
+								<i class="fas fa-info-circle text-info"></i> Не ділитеся
+								обліковими даними
+							</li>
+							<li>
+								<i class="fas fa-info-circle text-info"></i> Використовуйте
+								унікальні паролі
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+

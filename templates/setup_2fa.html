@@ -1,0 +1,131 @@
+{% extends "base.html" %} {% block title %}Налаштування 2FA - Безпечна система
+управління обліковими записами{% endblock %} {% block content %}
+<div class="row justify-content-center">
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header">
+				<h4 class="mb-0">
+					<i class="fas fa-mobile-alt"></i>
+					Налаштування двохфакторної аутентифікації (2FA)
+				</h4>
+			</div>
+			<div class="card-body">
+				<div class="alert alert-info">
+					<i class="fas fa-info-circle"></i>
+					<strong>Що таке 2FA?</strong><br />
+					Двохфакторна аутентифікація додає додатковий рівень безпеки до вашого
+					акаунту, вимагаючи коду з мобільного додатку при вході в систему.
+				</div>
+
+				<h5>Крок 1: Встановіть додаток аутентифікатора</h5>
+				<p>Встановіть один з наступних додатків на ваш мобільний пристрій:</p>
+				<ul>
+					<li><strong>Google Authenticator</strong> (iOS/Android)</li>
+					<li><strong>Microsoft Authenticator</strong> (iOS/Android)</li>
+					<li><strong>Authy</strong> (iOS/Android)</li>
+				</ul>
+
+				<h5>Крок 2: Скануйте QR код</h5>
+				<div class="text-center mb-4">
+					<img
+						src="{{ qr_code }}"
+						alt="QR Code for 2FA"
+						class="img-fluid"
+						style="max-width: 200px"
+					/>
+				</div>
+
+				<div class="alert alert-warning">
+					<i class="fas fa-exclamation-triangle"></i>
+					<strong>Важливо!</strong> Збережіть цей секретний ключ в безпечному
+					місці:
+					<code>{{ secret }}</code>
+				</div>
+
+				<h5>Крок 3: Введіть код підтвердження</h5>
+				<p>Відкрийте додаток аутентифікатора і введіть 6-значний код:</p>
+
+				<form method="POST">
+					<div class="mb-3">
+						<label for="code" class="form-label">Код з додатку</label>
+						<input
+							type="text"
+							class="form-control"
+							id="code"
+							name="code"
+							placeholder="123456"
+							maxlength="6"
+							pattern="[0-9]{6}"
+							required
+						/>
+						<div class="form-text">
+							Введіть 6-значний код з вашого додатку аутентифікатора
+						</div>
+					</div>
+
+					<div class="d-grid gap-2 d-md-flex justify-content-md-end">
+						<a href="{{ url_for('profile') }}" class="btn btn-secondary">
+							<i class="fas fa-times"></i> Скасувати
+						</a>
+						<button type="submit" class="btn btn-success">
+							<i class="fas fa-check"></i> Увімкнути 2FA
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<!-- Допомога -->
+		<div class="card mt-4">
+			<div class="card-header">
+				<h6 class="mb-0">
+					<i class="fas fa-question-circle"></i>
+					Допомога
+				</h6>
+			</div>
+			<div class="card-body">
+				<h6>Як використовувати 2FA:</h6>
+				<ol>
+					<li>Встановіть додаток аутентифікатора на ваш телефон</li>
+					<li>Скануйте QR код або введіть секретний ключ вручну</li>
+					<li>Введіть 6-значний код з додатку для підтвердження</li>
+					<li>При наступному вході вводите код з додатку</li>
+				</ol>
+
+				<h6>Що робити, якщо втратив телефон:</h6>
+				<ul>
+					<li>Зверніться до адміністратора системи</li>
+					<li>Використовуйте резервні коди (якщо є)</li>
+					<li>Пройдіть процедуру відновлення акаунту</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+	// Автоматичне фокусування на поле введення коду
+	document.addEventListener('DOMContentLoaded', function () {
+		const codeInput = document.getElementById('code')
+		if (codeInput) {
+			codeInput.focus()
+		}
+	})
+
+	// Валідація коду
+	document.getElementById('code').addEventListener('input', function (e) {
+		const value = e.target.value
+		if (value.length === 6 && /^\d+$/.test(value)) {
+			e.target.classList.remove('is-invalid')
+			e.target.classList.add('is-valid')
+		} else {
+			e.target.classList.remove('is-valid')
+			if (value.length > 0) {
+				e.target.classList.add('is-invalid')
+			}
+		}
+	})
+</script>
+{% endblock %}
+
+

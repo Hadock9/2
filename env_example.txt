@@ -1,0 +1,20 @@
+# Налаштування безпеки
+SECRET_KEY=your-secret-key-here-change-in-production
+
+# База даних
+DATABASE_URL=sqlite:///secure_accounts.db
+
+# Налаштування email (для Gmail)
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USE_TLS=true
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-app-password
+
+# Налаштування OAuth (опціонально)
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+FACEBOOK_CLIENT_ID=your-facebook-client-id
+FACEBOOK_CLIENT_SECRET=your-facebook-client-secret
+
+
